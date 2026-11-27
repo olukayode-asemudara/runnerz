@@ -21,7 +21,12 @@ public class Application {
 	@Bean
 	CommandLineRunner runner(){
 		return args -> {
-			Run run = new Run(1, "first run", LocalDateTime.now(), LocalDateTime.now().plus(2, ChronoUnit.HOURS), 5, Location.OUTDOOR);
+			Run run = new Run(1,
+					"first run",
+					LocalDateTime.now(),
+					LocalDateTime.now().plus(2, ChronoUnit.HOURS),
+					5,
+					Location.OUTDOOR);
 			System.out.println(run);
 		};
 	}
