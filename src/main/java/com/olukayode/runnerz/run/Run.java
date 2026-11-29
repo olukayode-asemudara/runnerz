@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDateTime;
@@ -21,8 +22,10 @@ public class Run {
     @NotEmpty
     private String title;
 
+    @NotNull
     private LocalDateTime startedOn;
 
+    @NotNull
     private LocalDateTime completedOn;
 
     @Positive
