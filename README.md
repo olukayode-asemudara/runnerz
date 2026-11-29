@@ -8,10 +8,13 @@ The project is structured using a **package-by-feature** approach (`com.olukayod
 
 ## Current Status
 
-The API currently supports full in-memory CRUD operations for managing runs:
+The API supports full CRUD operations for managing runs, now backed by a real database via Spring Data JPA. The user domain has also been introduced, pulling live user data from an external API.
 
-- **Domain Model:** Defined as a Java record (`Run`) capturing run `id`, `title`, start/completion timestamps, distance in `miles`, and `location` (`INDOOR` or `OUTDOOR`).
-- **Data Layer:** An in-memory repository (`RunRepository`) pre-populated with sample runs on startup via `@PostConstruct`.
+- **Domain Model:** `Run` is a JPA entity capturing run `id`, `title`, start/completion timestamps, distance in `miles`, and `location` (`INDOOR` or `OUTDOOR`).
+- **Data Layer:** `RunRepository` extends `JpaRepository` — no manual CRUD code, Hibernate handles everything including table creation.
+- **Database:** Connected to MySQL. Hibernate auto-manages the schema via `ddl-auto=update`, so no SQL is written or maintained manually.
+- **User Integration:** A `UserHttpClient` declarative HTTP interface fetches user data from the [JSONPlaceholder API](https://jsonplaceholder.typicode.com/users) using Spring 6's `@GetExchange`.
+- **Validation:** Fields are validated on incoming requests — `@NotEmpty` on `title`, `@NotNull` on date fields, `@Positive` on `miles`. Invalid requests return `400 Bad Request` automatically.
 - **API Documentation & Testing:** Integrated Springdoc OpenAPI (`swagger-ui`) for testing endpoints directly in the browser.
 
 ---
@@ -21,6 +24,9 @@ The API currently supports full in-memory CRUD operations for managing runs:
 - **Language:** Java 21
 - **Framework:** Spring Boot
 - **Web:** Spring MVC (`@RestController`)
+- **Data:** Spring Data JPA + Hibernate
+- **Database:** MySQL
+- **HTTP Client:** Spring 6 declarative HTTP interface (`@GetExchange`)
 - **Docs & Testing:** Springdoc OpenAPI / Swagger UI
 - **Build Tool:** Maven (wrapper included)
 
@@ -42,7 +48,6 @@ Base path: `/api/runs`
 
 ```json
 {
-  "id": 3,
   "title": "Sunday Long Run",
   "startedOn": "2026-11-28T07:00:00",
   "completedOn": "2026-11-28T08:15:00",
@@ -51,7 +56,7 @@ Base path: `/api/runs`
 }
 ```
 
-> **Note:** `location` must be either `"INDOOR"` or `"OUTDOOR"`.
+> **Note:** `location` must be either `"INDOOR"` or `"OUTDOOR"`. Dates must follow ISO 8601 format (`yyyy-MM-ddTHH:mm:ss`). `completedOn` must be after `startedOn`.
 
 ---
 
@@ -60,6 +65,17 @@ Base path: `/api/runs`
 ### Prerequisites
 
 - Java 21 SDK installed
+- MySQL running locally with a database created for the app
+
+### Configuration
+
+Update the following in `src/main/resources/application.properties` before running:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/your_database_name
+spring.datasource.username=your_username
+spring.datasource.password=your_password
+```
 
 ### Running the App
 
@@ -69,7 +85,7 @@ Clone or open the project folder, then run:
 ./mvnw spring-boot:run
 ```
 
-The application will start on port `8080` by default.
+The application will start on port `8080` by default. Hibernate will automatically create the required tables on first run.
 
 ### Interactive API Docs (Swagger)
 
@@ -83,6 +99,6 @@ http://localhost:8080/swagger-ui/index.html
 
 ## Next Steps / Roadmap
 
-- [ ] Connect a persistent database (PostgreSQL / H2) replacing the in-memory `ArrayList`
-- [ ] Add request validation (`@Valid`, ensuring `completedOn` is after `startedOn`, non-negative miles)
+- [ ] Expose user endpoints via a `UserController`
+- [ ] Add a global exception handler for cleaner error responses
 - [ ] Unit & integration tests for repository and controller layers
