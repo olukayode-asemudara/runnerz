@@ -2,7 +2,6 @@ package com.olukayode.runnerz;
 
 import com.olukayode.runnerz.user.User;
 import com.olukayode.runnerz.user.UserHttpClient;
-import com.olukayode.runnerz.user.UserRestClient;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
